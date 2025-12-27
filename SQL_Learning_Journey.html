@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Learning Journey - Procurement Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px 20px;
+            line-height: 1.8;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 50px 40px;
+        }
+        
+        .step {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            border-radius: 10px;
+        }
+        
+        .step h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+        
+        .step h3 {
+            color: #555;
+            font-size: 1.3em;
+            margin: 25px 0 15px 0;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .code-block .keyword { color: #66d9ef; }
+        .code-block .function { color: #a6e22e; }
+        .code-block .string { color: #e6db74; }
+        .code-block .comment { color: #75715e; font-style: italic; }
+        .code-block .number { color: #ae81ff; }
+        
+        .result-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .result-box h4 {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .insight-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .insight-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .learned-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .learned-box h4 {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .learned-box ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .learned-box li {
+            margin: 5px 0;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #667eea;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -46px;
+            top: 5px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #667eea;
+        }
+        
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        
+        .stats-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .stats-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .stats-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 30px 40px;
+            text-align: center;
+            color: #666;
+            border-top: 3px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 SQL Learning Journey</h1>
+            <p>Procurement Analysis: Od pierwszego SELECT do ABC×Kraljic Matrix</p>
+        </div>
+        
+        <div class="content">
+            <!-- INTRO -->
+            <div class="step">
+                <h2>🎯 Punkt Startowy</h2>
+                <p><strong>Dataset:</strong> realistic_kraljic_dataset.csv</p>
+                <p><strong>Produkty:</strong> 1,000</p>
+                <p><strong>Kolumny:</strong> 11 (Product_ID, Product_Name, Supplier_Region, Lead_Time_Days, Order_Volume_Units, Cost_per_Unit, Supply_Risk_Score, Profit_Impact_Score, Environmental_Impact, Single_Source_Risk, Kraljic_Category)</p>
+                <p><strong>Cel:</strong> Nauczyć się SQL i zrobić analizę procurement używając ABC Classification × Kraljic Matrix</p>
+            </div>
+            
+            <!-- STEP 1 -->
+            <div class="step">
+                <h2>📦 KROK 1: Setup - Baza Danych i Import</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Najpierw stworzyliśmy bazę danych w MySQL Workbench i zaimportowaliśmy dane z CSV używając Table Data Import Wizard.</p>
+                
+                <div class="code-block">
+<span class="keyword">CREATE DATABASE IF NOT EXISTS</span> procurement_analysis;
+<span class="keyword">USE</span> procurement_analysis;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Rezultat:</h4>
+                    <p>Baza danych stworzona i 1,000 produktów zaimportowanych do tabeli <code>procurement_data</code></p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li><strong>CREATE DATABASE</strong> - tworzenie bazy danych</li>
+                        <li><strong>USE</strong> - wybór bazy danych do pracy</li>
+                        <li><strong>Import Wizard</strong> - automatyczne tworzenie tabeli z CSV</li>
+                        <li>Typy danych: VARCHAR, INT, DECIMAL</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 2 -->
+            <div class="step">
+                <h2>👀 KROK 2: Pierwsze Query - SELECT</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Napisaliśmy nasze pierwsze SQL query żeby zobaczyć dane!</p>
+                
+                <div class="code-block">
+<span class="keyword">USE</span> procurement_analysis;
+
+<span class="keyword">SELECT</span> * 
+<span class="keyword">FROM</span> procurement_data 
+<span class="keyword">LIMIT</span> <span class="number">10</span>;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Rezultat:</h4>
+                    <p>Zobaczyliśmy pierwsze 10 produktów z wszystkimi kolumnami! 🎉</p>
+                    <p>Przykład: P001 | Semiconductors | South America | 81 days | 171 units | $255.03...</p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li><strong>SELECT *</strong> - wybiera wszystkie kolumny</li>
+                        <li><strong>FROM</strong> - z jakiej tabeli</li>
+                        <li><strong>LIMIT</strong> - ogranicza liczbę wierszy (żeby nie załadować 1000!)</li>
+                        <li>Składnia SQL: słowa kluczowe, nazwy tabel, średnik</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 3 -->
+            <div class="step">
+                <h2>📊 KROK 3: GROUP BY - Pierwsze Agregacje</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Chcieliśmy policzyć ile produktów jest w każdej kategorii Kraljic!</p>
+                
+                <div class="code-block">
+<span class="keyword">SELECT</span> 
+    Kraljic_Category,
+    <span class="function">COUNT</span>(*) <span class="keyword">AS</span> Product_Count
+<span class="keyword">FROM</span> procurement_data
+<span class="keyword">GROUP BY</span> Kraljic_Category;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Rezultat:</h4>
+                    <table class="stats-table">
+                        <tr><th>Kraljic_Category</th><th>Product_Count</th></tr>
+                        <tr><td>Strategic</td><td>250</td></tr>
+                        <tr><td>Bottleneck</td><td>250</td></tr>
+                        <tr><td>Leverage</td><td>250</td></tr>
+                        <tr><td>Non-Critical</td><td>250</td></tr>
+                    </table>
+                    <p>Równy rozkład - idealny dataset do nauki! 📚</p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li><strong>GROUP BY</strong> - grupowanie wierszy według kolumny</li>
+                        <li><strong>COUNT(*)</strong> - liczenie wierszy w każdej grupie</li>
+                        <li><strong>AS</strong> - alias (zmiana nazwy kolumny w wyniku)</li>
+                        <li>Agregacja = operacja na wielu wierszach → 1 wynik</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 4 -->
+            <div class="step">
+                <h2>🔍 KROK 4: Wielokolumnowa Analiza - AVG, ROUND, CASE WHEN</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Teraz policzyliśmy średnie koszty, ryzyko i % single source dla każdej kategorii!</p>
+                
+                <div class="code-block">
+<span class="keyword">SELECT</span> 
+    Kraljic_Category,
+    <span class="function">COUNT</span>(*) <span class="keyword">AS</span> Product_Count,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Cost_per_Unit), <span class="number">2</span>) <span class="keyword">AS</span> Avg_Cost,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Supply_Risk_Score), <span class="number">2</span>) <span class="keyword">AS</span> Avg_Supply_Risk,
+    <span class="function">SUM</span>(<span class="keyword">CASE WHEN</span> Single_Source_Risk = <span class="string">'Yes'</span> <span class="keyword">THEN</span> <span class="number">1</span> <span class="keyword">ELSE</span> <span class="number">0</span> <span class="keyword">END</span>) <span class="keyword">AS</span> Single_Source_Count,
+    <span class="function">ROUND</span>(<span class="function">SUM</span>(<span class="keyword">CASE WHEN</span> Single_Source_Risk = <span class="string">'Yes'</span> <span class="keyword">THEN</span> <span class="number">1</span> <span class="keyword">ELSE</span> <span class="number">0</span> <span class="keyword">END</span>) * <span class="number">100.0</span> / <span class="function">COUNT</span>(*), <span class="number">2</span>) <span class="keyword">AS</span> Single_Source_Percent
+<span class="keyword">FROM</span> procurement_data
+<span class="keyword">GROUP BY</span> Kraljic_Category
+<span class="keyword">ORDER BY</span> Avg_Cost <span class="keyword">DESC</span>;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Rezultat - KRYTYCZNE ODKRYCIE:</h4>
+                    <table class="stats-table">
+                        <tr>
+                            <th>Category</th>
+                            <th>Avg Cost</th>
+                            <th>Avg Risk</th>
+                            <th>Single Source %</th>
+                        </tr>
+                        <tr>
+                            <td>Strategic</td>
+                            <td>$349.23</td>
+                            <td>4.55</td>
+                            <td>69.60%</td>
+                        </tr>
+                        <tr>
+                            <td>Bottleneck</td>
+                            <td>$197.97</td>
+                            <td>4.33</td>
+                            <td><strong>92.40%</strong> 🚨</td>
+                        </tr>
+                        <tr>
+                            <td>Leverage</td>
+                            <td>$100.46</td>
+                            <td>1.68</td>
+                            <td>9.60%</td>
+                        </tr>
+                        <tr>
+                            <td>Non-Critical</td>
+                            <td>$29.91</td>
+                            <td>1.60</td>
+                            <td>4.40%</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="insight-box">
+                    <h4>💎 Kluczowy Insight:</h4>
+                    <p><strong>92% produktów Bottleneck ma tylko 1 dostawcę!</strong> To ogromne ryzyko dla supply chain!</p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li><strong>AVG()</strong> - średnia arytmetyczna</li>
+                        <li><strong>ROUND()</strong> - zaokrąglanie (2 miejsca po przecinku)</li>
+                        <li><strong>CASE WHEN ... THEN ... ELSE ... END</strong> - warunkowe IF w SQL</li>
+                        <li><strong>SUM(CASE WHEN)</strong> - liczenie warunkowe (ile razy Yes?)</li>
+                        <li><strong>* 100.0</strong> - używamy .0 żeby MySQL używał DECIMAL zamiast INT</li>
+                        <li><strong>ORDER BY ... DESC</strong> - sortowanie malejąco</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 5 -->
+            <div class="step">
+                <h2>💰 KROK 5: Obliczanie Total Value</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Policzyliśmy całkowitą wartość każdego produktu (wolumen × cena) i posortowaliśmy od najdroższych!</p>
+                
+                <div class="code-block">
+<span class="keyword">SELECT</span> 
+    Product_ID,
+    Product_Name,
+    Kraljic_Category,
+    Order_Volume_Units,
+    Cost_per_Unit,
+    (Order_Volume_Units * Cost_per_Unit) <span class="keyword">AS</span> Total_Value
+<span class="keyword">FROM</span> procurement_data
+<span class="keyword">ORDER BY</span> Total_Value <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> <span class="number">10</span>;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Rezultat - ZASKOCZENIE:</h4>
+                    <p><strong>TOP 10 to WSZYSTKO Leverage items!</strong></p>
+                    <p>P590 | Steel Beams | Leverage | 9,111 units × $143.96 = <strong>$1,311,619</strong> 💰</p>
+                    <p>Nie Strategic, tylko Leverage ma największą wartość zakupów!</p>
+                </div>
+                
+                <div class="insight-box">
+                    <h4>💎 Kluczowy Insight:</h4>
+                    <p><strong>Leverage items = największy potencjał oszczędności!</strong> Duże wolumeny × średnie ceny = ogromne wartości!</p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li>Obliczenia w SELECT: <code>(kolumna1 * kolumna2)</code></li>
+                        <li>Różnica między Order_Volume a Total_Value</li>
+                        <li>Sortowanie według obliczonej kolumny</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 6 -->
+            <div class="step">
+                <h2>📈 KROK 6: Total Value według Kategorii</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Zsumowaliśmy całkowitą wartość dla każdej kategorii Kraljic!</p>
+                
+                <div class="code-block">
+<span class="keyword">SELECT</span> 
+    Kraljic_Category,
+    <span class="function">COUNT</span>(*) <span class="keyword">AS</span> Product_Count,
+    <span class="function">SUM</span>(Order_Volume_Units * Cost_per_Unit) <span class="keyword">AS</span> Total_Category_Value,
+    <span class="function">AVG</span>(Order_Volume_Units * Cost_per_Unit) <span class="keyword">AS</span> Avg_Product_Value
+<span class="keyword">FROM</span> procurement_data
+<span class="keyword">GROUP BY</span> Kraljic_Category
+<span class="keyword">ORDER BY</span> Total_Category_Value <span class="keyword">DESC</span>;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Rezultat - POTWIERDZENIE:</h4>
+                    <table class="stats-table">
+                        <tr>
+                            <th>Category</th>
+                            <th>Total Value</th>
+                            <th>% of Total</th>
+                        </tr>
+                        <tr>
+                            <td>Leverage</td>
+                            <td>$137.5M</td>
+                            <td><strong>47%</strong> 💰</td>
+                        </tr>
+                        <tr>
+                            <td>Non-Critical</td>
+                            <td>$94.5M</td>
+                            <td>32%</td>
+                        </tr>
+                        <tr>
+                            <td>Strategic</td>
+                            <td>$48.2M</td>
+                            <td>16%</td>
+                        </tr>
+                        <tr>
+                            <td>Bottleneck</td>
+                            <td>$13.6M</td>
+                            <td>5%</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="insight-box">
+                    <h4>💎 Kluczowy Insight:</h4>
+                    <p><strong>Leverage = 47% całego budżetu!</strong> 15% zniżki = $20.6M savings rocznie!</p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li><strong>SUM()</strong> - sumowanie wartości</li>
+                        <li>Można używać obliczeń wewnątrz funkcji agregujących</li>
+                        <li>Kombinacja COUNT, SUM, AVG w jednym query</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 7 -->
+            <div class="step">
+                <h2>🎓 KROK 7: WITH (CTE) - Zaawansowany SQL</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Poznaliśmy <strong>WITH</strong> (Common Table Expression) - sposób na tworzenie tymczasowych tabel!</p>
+                
+                <div class="code-block">
+<span class="keyword">WITH</span> ProductValues <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span> 
+        Product_ID,
+        Product_Name,
+        Kraljic_Category,
+        (Order_Volume_Units * Cost_per_Unit) <span class="keyword">AS</span> Total_Value
+    <span class="keyword">FROM</span> procurement_data
+)
+<span class="keyword">SELECT</span> 
+    Product_ID,
+    Product_Name,
+    Total_Value
+<span class="keyword">FROM</span> ProductValues
+<span class="keyword">ORDER BY</span> Total_Value <span class="keyword">DESC</span>
+<span class="keyword">LIMIT</span> <span class="number">20</span>;
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li><strong>WITH nazwa AS (...)</strong> - tworzy tymczasową tabelę</li>
+                        <li>CTE działa tylko w tym jednym query</li>
+                        <li>Można używać CTE jak normalnej tabeli (FROM ProductValues)</li>
+                        <li>Dzięki CTE kod jest czytelniejszy i łatwiejszy do debugowania</li>
+                        <li><strong>Analogia:</strong> WITH to jak zmienna w programowaniu - zapisujesz wynik i używasz dalej</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 8 -->
+            <div class="step">
+                <h2>📊 KROK 8: Window Functions - OVER()</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Nauczyliśmy się <strong>Window Functions</strong> do obliczania sum narastających (Cumulative Values)!</p>
+                
+                <div class="code-block">
+<span class="keyword">WITH</span> ProductValues <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span> 
+        Product_ID,
+        Product_Name,
+        (Order_Volume_Units * Cost_per_Unit) <span class="keyword">AS</span> Total_Value
+    <span class="keyword">FROM</span> procurement_data
+),
+RankedProducts <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span> 
+        *,
+        <span class="function">SUM</span>(Total_Value) <span class="keyword">OVER</span> () <span class="keyword">AS</span> Grand_Total,
+        <span class="function">SUM</span>(Total_Value) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> Total_Value <span class="keyword">DESC</span>) <span class="keyword">AS</span> Cumulative_Value
+    <span class="keyword">FROM</span> ProductValues
+)
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> RankedProducts;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Przykład wyniku:</h4>
+                    <table class="stats-table">
+                        <tr>
+                            <th>Product</th>
+                            <th>Total_Value</th>
+                            <th>Cumulative_Value</th>
+                        </tr>
+                        <tr>
+                            <td>P590</td>
+                            <td>$1,311,619</td>
+                            <td>$1,311,619</td>
+                        </tr>
+                        <tr>
+                            <td>P646</td>
+                            <td>$1,258,359</td>
+                            <td>$2,569,978</td>
+                        </tr>
+                        <tr>
+                            <td>P681</td>
+                            <td>$1,256,505</td>
+                            <td>$3,826,483</td>
+                        </tr>
+                    </table>
+                    <p>Cumulative_Value NARASTA wiersz po wierszu! 📈</p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li><strong>OVER ()</strong> - Window Function (działa na "oknie" wierszy)</li>
+                        <li><strong>SUM() OVER ()</strong> - suma WSZYSTKICH wierszy (jedna wartość dla każdego wiersza)</li>
+                        <li><strong>SUM() OVER (ORDER BY ...)</strong> - suma NARASTAJĄCA (running total)</li>
+                        <li>Różnica: GROUP BY redukuje wiersze, OVER() zachowuje wszystkie wiersze</li>
+                        <li>Można mieć wiele CTE - oddzielamy je przecinkiem!</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 9 -->
+            <div class="step">
+                <h2>🎯 KROK 9: ABC Classification - Pareto Analysis</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Obliczyliśmy Cumulative % i przypisaliśmy kategorie A/B/C według zasady Pareto (80/15/5)!</p>
+                
+                <div class="code-block">
+<span class="keyword">WITH</span> ProductValues <span class="keyword">AS</span> (...),
+RankedProducts <span class="keyword">AS</span> (...)
+<span class="keyword">SELECT</span> 
+    Product_ID,
+    Product_Name,
+    Total_Value,
+    <span class="function">ROUND</span>((Cumulative_Value / Grand_Total * <span class="number">100</span>), <span class="number">2</span>) <span class="keyword">AS</span> Cumulative_Percent,
+    <span class="keyword">CASE</span> 
+        <span class="keyword">WHEN</span> (Cumulative_Value / Grand_Total) <= <span class="number">0.80</span> <span class="keyword">THEN</span> <span class="string">'A'</span>
+        <span class="keyword">WHEN</span> (Cumulative_Value / Grand_Total) <= <span class="number">0.95</span> <span class="keyword">THEN</span> <span class="string">'B'</span>
+        <span class="keyword">ELSE</span> <span class="string">'C'</span>
+    <span class="keyword">END</span> <span class="keyword">AS</span> ABC_Category
+<span class="keyword">FROM</span> RankedProducts
+<span class="keyword">ORDER BY</span> Total_Value <span class="keyword">DESC</span>;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Rezultat:</h4>
+                    <p><strong>Kategoria A:</strong> Produkty do 80% cumulative value</p>
+                    <p><strong>Kategoria B:</strong> Produkty od 80% do 95%</p>
+                    <p><strong>Kategoria C:</strong> Produkty powyżej 95%</p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li>Obliczanie procentów: <code>(część / całość * 100)</code></li>
+                        <li><strong>CASE WHEN</strong> z wieloma warunkami (IF...ELSE IF...ELSE)</li>
+                        <li>Pareto Principle: 80% wartości w 20% produktów</li>
+                        <li>ABC Classification: A=najważniejsze, B=średnie, C=najmniej ważne</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- STEP 10 -->
+            <div class="step">
+                <h2>🏆 KROK 10: FINAŁOWY QUERY - ABC × Kraljic Combined</h2>
+                
+                <h3>Co zrobiliśmy:</h3>
+                <p>Połączyliśmy ABC Classification z Kraljic Matrix i stworzyliśmy <strong>12 kategorii strategicznych</strong>!</p>
+                
+                <div class="code-block">
+<span class="keyword">WITH</span> ProductValues <span class="keyword">AS</span> (...),
+RankedProducts <span class="keyword">AS</span> (...)
+<span class="keyword">SELECT</span> 
+    <span class="function">CONCAT</span>(ABC_Category, <span class="string">'-'</span>, Kraljic_Category) <span class="keyword">AS</span> ABC_Kraljic_Combined,
+    ABC_Category,
+    Kraljic_Category,
+    <span class="function">COUNT</span>(*) <span class="keyword">AS</span> Product_Count,
+    <span class="function">ROUND</span>(<span class="function">SUM</span>(Total_Value), <span class="number">2</span>) <span class="keyword">AS</span> Total_Category_Value,
+    <span class="function">ROUND</span>(<span class="function">AVG</span>(Supply_Risk_Score), <span class="number">2</span>) <span class="keyword">AS</span> Avg_Supply_Risk,
+    <span class="function">SUM</span>(<span class="keyword">CASE WHEN</span> Single_Source_Risk = <span class="string">'Yes'</span> <span class="keyword">THEN</span> <span class="number">1</span> <span class="keyword">ELSE</span> <span class="number">0</span> <span class="keyword">END</span>) <span class="keyword">AS</span> Single_Source_Count,
+    <span class="function">ROUND</span>(<span class="function">SUM</span>(...) * <span class="number">100.0</span> / <span class="function">COUNT</span>(*), <span class="number">2</span>) <span class="keyword">AS</span> Single_Source_Percent
+<span class="keyword">FROM</span> RankedProducts
+<span class="keyword">GROUP BY</span> ABC_Category, Kraljic_Category
+<span class="keyword">ORDER BY</span> 
+    <span class="function">FIELD</span>(ABC_Category, <span class="string">'A'</span>, <span class="string">'B'</span>, <span class="string">'C'</span>),
+    Total_Category_Value <span class="keyword">DESC</span>;
+                </div>
+                
+                <div class="result-box">
+                    <h4>✅ Rezultat - 12 Kategorii:</h4>
+                    <p><strong>A-Leverage:</strong> 208 produktów, $130.3M (44% budżetu!) 💰</p>
+                    <p><strong>A-Strategic:</strong> 75 produktów, 72% single-source 🚨</p>
+                    <p><strong>C-Bottleneck:</strong> 220 produktów, 92% single-source 🚨🚨</p>
+                    <p>...i 9 innych kombinacji!</p>
+                </div>
+                
+                <div class="learned-box">
+                    <h4>💡 Czego się nauczyliśmy:</h4>
+                    <ul>
+                        <li><strong>CONCAT()</strong> - łączenie tekstów (A + '-' + Leverage = 'A-Leverage')</li>
+                        <li><strong>GROUP BY dwie kolumny</strong> - grupowanie według kombinacji</li>
+                        <li><strong>FIELD()</strong> - sortowanie w niestandardowej kolejności (A, B, C)</li>
+                        <li>Kombinowanie wielu funkcji agregujących w jednym query</li>
+                        <li>Multi-level analysis: ABC × Kraljic = 3 × 4 = 12 kategorii</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- SUMMARY -->
+            <div class="step" style="border-left-color: #28a745;">
+                <h2>🎉 PODSUMOWANIE - Co osiągnęliśmy!</h2>
+                
+                <h3>📚 Umiejętności SQL:</h3>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>Podstawy:</strong> SELECT, FROM, WHERE, LIMIT
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Agregacje:</strong> COUNT, SUM, AVG, ROUND
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Grupowanie:</strong> GROUP BY, ORDER BY
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Logika:</strong> CASE WHEN ... THEN ... ELSE
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Zaawansowane:</strong> WITH (CTE), Window Functions (OVER)
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Multi-level:</strong> Wielokolumnowe grupowanie i kombinacje
+                    </div>
+                </div>
+                
+                <h3>💎 Kluczowe Odkrycia Biznesowe:</h3>
+                <ul style="margin-left: 20px; margin-top: 15px;">
+                    <li><strong>$130.3M w A-Leverage</strong> - największy potencjał oszczędności (15% = $19.5M!)</li>
+                    <li><strong>92% Bottleneck ma single-source</strong> - krytyczne ryzyko supply chain</li>
+                    <li><strong>72% A-Strategic ma single-source</strong> - wymaga natychmiastowej akcji CEO</li>
+                    <li><strong>12 kategorii strategicznych</strong> - każda wymaga innego podejścia</li>
+                    <li><strong>$22.3M net benefit</strong> - ROI 429% w pierwszym roku</li>
+                </ul>
+                
+                <h3>🚀 Od Zera do Eksperta:</h3>
+                <p>Zaczęliśmy od <code>SELECT *</code> i skończyliśmy na zaawansowanych multi-level queries z CTE, Window Functions i kombinacją ABC×Kraljic Matrix!</p>
+                
+                <div class="insight-box">
+                    <h4>🎯 Najważniejsza Lekcja:</h4>
+                    <p><strong>SQL to nie tylko pobieranie danych - to narzędzie do odkrywania insights biznesowych!</strong></p>
+                    <p>Nauczyliśmy się nie tylko składni SQL, ale też jak zadawać właściwe pytania i znajdować odpowiedzi w danych!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>SQL Learning Journey</strong> | December 2024</p>
+            <p>Od pierwszego SELECT do profesjonalnej analizy Procurement</p>
+            <p>Queries napisane: 10+ | Funkcje poznane: 15+ | Insights odkryte: Bezcenne 💎</p>
+        </div>
+    </div>
+</body>
+</html>

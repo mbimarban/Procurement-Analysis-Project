@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procurement Management - Kompletny Przewodnik: Kraljic Matrix + ABC Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.5em;
+            opacity: 0.95;
+        }
+        
+        .header .subtitle {
+            font-size: 1.2em;
+            margin-top: 10px;
+            opacity: 0.85;
+        }
+        
+        .content {
+            padding: 50px;
+        }
+        
+        .section {
+            margin-bottom: 60px;
+            scroll-margin-top: 20px;
+            page-break-inside: avoid;
+        }
+        
+        @media print {
+            .section {
+                page-break-inside: avoid;
+                margin-bottom: 30px;
+            }
+            
+            .section h2 {
+                page-break-after: avoid;
+            }
+            
+            .kraljic-matrix {
+                page-break-inside: avoid;
+                page-break-before: auto;
+                page-break-after: auto;
+            }
+            
+            .info-box, .example, .warning-box, .success-box {
+                page-break-inside: avoid;
+            }
+        }
+        
+        .kraljic-matrix {
+            page-break-inside: avoid;
+        }
+        
+        .abc-categories {
+            page-break-inside: avoid;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #667eea;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.7em;
+            margin-top: 35px;
+            margin-bottom: 20px;
+        }
+        
+        .section h4 {
+            color: #555;
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .toc {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 50px;
+            border: 3px solid #667eea;
+        }
+        
+        .toc h3 {
+            color: #667eea;
+            margin: 0 0 25px 0;
+            font-size: 2em;
+            text-align: center;
+        }
+        
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        .toc-column ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        
+        .toc-column li {
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .toc-column li:last-child {
+            border-bottom: none;
+        }
+        
+        .toc-column a {
+            color: #764ba2;
+            text-decoration: none;
+            font-weight: 500;
+            display: block;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        .toc-column a:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(10px);
+        }
+        
+        .kraljic-matrix {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            height: 380px;
+            page-break-inside: avoid;
+        }
+        
+        .quadrant {
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            font-size: 0.95em;
+        }
+        
+        .quadrant h3 {
+            color: white;
+            font-size: 1.5em;
+            margin: 0 0 10px 0;
+        }
+        
+        .quadrant ul {
+            margin: 10px 0 10px 20px;
+        }
+        
+        .quadrant li {
+            margin: 5px 0;
+        }
+        
+        .quadrant:hover {
+            transform: scale(1.05);
+        }
+        
+        .quadrant h3 {
+            color: white;
+            font-size: 1.5em;
+            margin: 0 0 10px 0;
+        }
+        
+        .strategic {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            grid-column: 2;
+            grid-row: 1;
+        }
+        
+        .bottleneck {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            grid-column: 1;
+            grid-row: 1;
+        }
+        
+        .leverage {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            grid-column: 2;
+            grid-row: 2;
+        }
+        
+        .non-critical {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            grid-column: 1;
+            grid-row: 2;
+        }
+        
+        .abc-categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .category-card {
+            border-radius: 15px;
+            padding: 30px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .category-a {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .category-b {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .category-c {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        .category-card h3 {
+            color: white;
+            margin: 0 0 15px 0;
+        }
+        
+        .stat {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 5px solid #667eea;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .danger-box {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .example {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 4px solid #764ba2;
+        }
+        
+        .example h4 {
+            color: #667eea;
+            margin-top: 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .formula {
+            background: #2d3748;
+            color: #68d391;
+            padding: 25px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 25px 0;
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+        
+        .badge-risk {
+            background: #f5576c;
+            color: white;
+        }
+        
+        .badge-profit {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .badge-strategy {
+            background: #43e97b;
+            color: white;
+        }
+        
+        .badge-high {
+            background: #f5576c;
+            color: white;
+        }
+        
+        .badge-medium {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .badge-low {
+            background: #43e97b;
+            color: white;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 12px;
+        }
+        
+        li {
+            margin: 10px 0;
+        }
+        
+        .axis-label {
+            text-align: center;
+            margin: 25px 0;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #667eea;
+        }
+        
+        .combined-matrix {
+            margin: 35px 0;
+            overflow-x: auto;
+        }
+        
+        .combined-matrix table {
+            min-width: 900px;
+        }
+        
+        .cell-critical {
+            background: #f5576c;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .cell-important {
+            background: #ffc107;
+            font-weight: bold;
+        }
+        
+        .cell-standard {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .cell-low {
+            background: #43e97b;
+        }
+        
+        .part-divider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px;
+            margin: 60px -50px;
+            text-align: center;
+        }
+        
+        .part-divider h2 {
+            color: white;
+            border: none;
+            margin: 0;
+            font-size: 2.5em;
+        }
+        
+        .part-divider p {
+            font-size: 1.3em;
+            margin-top: 15px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Procurement Management</h1>
+            <p>Kompletny Przewodnik</p>
+            <p class="subtitle">Kraljic Matrix + ABC Analysis + Combined Strategies</p>
+        </div>
+        
+        <div class="content">
+            
+            <!-- TABLE OF CONTENTS -->
+            <div class="toc">
+                <h3>📑 Spis treści</h3>
+                <div class="toc-grid">
+                    <div class="toc-column">
+                        <strong style="color: #667eea; font-size: 1.2em;">CZĘŚĆ I: KRALJIC MATRIX</strong>
+                        <ul>
+                            <li><a href="#intro-procurement">1. Wprowadzenie do Procurement</a></li>
+                            <li><a href="#kraljic-theory">2. Kraljic Matrix - Teoria</a></li>
+                            <li><a href="#kraljic-categories">3. Cztery Kategorie Kraljic</a></li>
+                            <li><a href="#kraljic-strategies">4. Strategie Kraljic</a></li>
+                            <li><a href="#risk-management">5. Zarządzanie Ryzykiem</a></li>
+                        </ul>
+                    </div>
+                    <div class="toc-column">
+                        <strong style="color: #f5576c; font-size: 1.2em;">CZĘŚĆ II: ABC ANALYSIS</strong>
+                        <ul>
+                            <li><a href="#abc-intro">6. Wprowadzenie do ABC</a></li>
+                            <li><a href="#pareto">7. Zasada Pareto (80/20)</a></li>
+                            <li><a href="#abc-categories">8. Kategorie ABC</a></li>
+                            <li><a href="#abc-calculation">9. Jak obliczyć ABC</a></li>
+                            <li><a href="#abc-strategies">10. Strategie ABC</a></li>
+                        </ul>
+                    </div>
+                    <div class="toc-column">
+                        <strong style="color: #764ba2; font-size: 1.2em;">CZĘŚĆ III: COMBINED</strong>
+                        <ul>
+                            <li><a href="#combined-analysis">11. ABC × Kraljic Matrix</a></li>
+                            <li><a href="#implementation">12. Implementacja</a></li>
+                            <li><a href="#kpis">13. KPI i Metryki</a></li>
+                            <li><a href="#dataset-examples">14. Przykłady z naszego datasetu</a></li>
+                            <li><a href="#next-steps">15. Nasze następne kroki</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PART I: KRALJIC MATRIX -->
+            <div class="part-divider">
+                <h2>CZĘŚĆ I: KRALJIC MATRIX</h2>
+                <p>Strategiczne podejście do zakupów</p>
+            </div>
+            
+            <!-- SECTION 1: INTRODUCTION TO PROCUREMENT -->
+            <div class="section" id="intro-procurement">
+                <h2>1️⃣ Wprowadzenie do Procurement Management</h2>
+                
+                <h3>Czym jest Procurement Management?</h3>
+                <p><strong>Procurement Management</strong> (Zarządzanie Zakupami) to strategiczne podejście do nabywania towarów i usług potrzebnych do prowadzenia biznesu.</p>
+                
+                <div class="info-box">
+                    <strong>🎯 Główne cele Procurement:</strong>
+                    <ul>
+                        <li><strong>Optymalizacja kosztów</strong> - zakup po najlepszej cenie przy zachowaniu jakości</li>
+                        <li><strong>Minimalizacja ryzyka</strong> - zapewnienie ciągłości dostaw</li>
+                        <li><strong>Jakość</strong> - zakup produktów spełniających standardy</li>
+                        <li><strong>Zrównoważony rozwój</strong> - odpowiedzialne sourcing (ESG)</li>
+                        <li><strong>Innowacje</strong> - współpraca z dostawcami w rozwoju produktów</li>
+                    </ul>
+                </div>
+                
+                <h3>Dlaczego Procurement jest kluczowy?</h3>
+                <div class="example">
+                    <h4>💡 Wpływ na biznes:</h4>
+                    <p>Firma produkcyjna wydaje <strong>60-70% przychodów</strong> na zakupy materiałów i usług.</p>
+                    <p><strong>Przykład:</strong></p>
+                    <ul>
+                        <li>Roczne przychody: $100M</li>
+                        <li>Procurement spend: $65M (65%)</li>
+                        <li>Poprawa procurement o 5% = $3.25M oszczędności</li>
+                        <li>To może zwiększyć zysk o <strong>30-40%</strong>! 🚀</li>
+                    </ul>
+                </div>
+                
+                <h3>Ewolucja Procurement:</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Okres</th>
+                            <th>Podejście</th>
+                            <th>Focus</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1950-1980</strong></td>
+                            <td>"Purchasing"</td>
+                            <td>Transakcyjne zakupy, focus na cenę</td>
+                        </tr>
+                        <tr>
+                            <td><strong>1980-2000</strong></td>
+                            <td>"Strategic Sourcing"</td>
+                            <td>Długoterminowe relacje z dostawcami</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2000-teraz</strong></td>
+                            <td>"Procurement Management"</td>
+                            <td>Strategiczny partner biznesu, ESG, digitalizacja</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- SECTION 2: KRALJIC THEORY -->
+            <div class="section" id="kraljic-theory">
+                <h2>2️⃣ Kraljic Matrix - Teoria</h2>
+                
+                <h3>Historia i geneza</h3>
+                <p>Matryca Kraljic została opracowana w <strong>1983 roku</strong> przez <strong>Petera Kraljica</strong> w Harvard Business Review w artykule "Purchasing Must Become Supply Management".</p>
+                
+                <p>Jest to <strong>najważniejsze narzędzie</strong> w strategic procurement od ponad 40 lat!</p>
+                
+                <div class="info-box">
+                    <strong>📐 Dwa wymiary klasyfikacji:</strong>
+                    <p><strong>Oś Y: Supply Risk (Ryzyko Dostaw)</strong> - liczba dostawców, stabilność regionu, ryzyko geopolityczne, single-source dependency</p>
+                    <p><strong>Oś X: Profit Impact (Wpływ na Zysk)</strong> - wartość zakupów, % kosztów, wpływ na jakość produktu, potencjał oszczędności</p>
+                </div>
+            </div>
+            
+            <!-- SECTION 3: KRALJIC CATEGORIES -->
+            <div class="section" id="kraljic-categories" style="page-break-before: always;">
+                <h2>3️⃣ Cztery Kategorie Kraljic - Szczegółowo</h2>
+                
+                <h3>Wizualizacja Matrycy Kraljic</h3>
+                <div style="page-break-inside: avoid;">
+                <div class="axis-label">▲ WYSOKIE RYZYKO DOSTAW (Supply Risk) ▲</div>
+                
+                <div class="kraljic-matrix">
+                    <div class="quadrant bottleneck">
+                        <div>
+                            <h3>🔴 BOTTLENECK</h3>
+                            <p><strong>Niski wpływ na zysk</strong><br><strong>Wysokie ryzyko dostaw</strong></p>
+                            <hr style="margin: 15px 0; border: 1px solid rgba(255,255,255,0.3);">
+                            <p><strong>Przykłady:</strong></p>
+                            <ul>
+                                <li>Rare Earth Metals</li>
+                                <li>Customized Valves</li>
+                                <li>Specialized Software</li>
+                            </ul>
+                        </div>
+                        <span class="badge badge-risk">High Risk</span>
+                    </div>
+                    
+                    <div class="quadrant strategic">
+                        <div>
+                            <h3>⭐ STRATEGIC</h3>
+                            <p><strong>Wysoki wpływ na zysk</strong><br><strong>Wysokie ryzyko dostaw</strong></p>
+                            <hr style="margin: 15px 0; border: 1px solid rgba(255,255,255,0.3);">
+                            <p><strong>Przykłady:</strong></p>
+                            <ul>
+                                <li>Semiconductors</li>
+                                <li>Lithium Batteries</li>
+                                <li>AI Chips</li>
+                                <li>Pharma APIs</li>
+                            </ul>
+                        </div>
+                        <span class="badge badge-risk">Critical!</span>
+                    </div>
+                    
+                    <div class="quadrant non-critical">
+                        <div>
+                            <h3>🟢 NON-CRITICAL</h3>
+                            <p><strong>Niski wpływ na zysk</strong><br><strong>Niskie ryzyko dostaw</strong></p>
+                            <hr style="margin: 15px 0; border: 1px solid rgba(255,255,255,0.3);">
+                            <p><strong>Przykłady:</strong></p>
+                            <ul>
+                                <li>Office Supplies</li>
+                                <li>Cleaning Supplies</li>
+                                <li>Uniforms</li>
+                            </ul>
+                        </div>
+                        <span class="badge badge-strategy">Low Priority</span>
+                    </div>
+                    
+                    <div class="quadrant leverage">
+                        <div>
+                            <h3>🔵 LEVERAGE</h3>
+                            <p><strong>Wysoki wpływ na zysk</strong><br><strong>Niskie ryzyko dostaw</strong></p>
+                            <hr style="margin: 15px 0; border: 1px solid rgba(255,255,255,0.3);">
+                            <p><strong>Przykłady:</strong></p>
+                            <ul>
+                                <li>Standard Bolts</li>
+                                <li>PVC Pipes</li>
+                                <li>Steel Beams</li>
+                                <li>Packaging</li>
+                            </ul>
+                        </div>
+                        <span class="badge badge-profit">Cost Savings!</span>
+                    </div>
+                </div>
+                
+                <div class="axis-label">▼ NISKIE RYZYKO DOSTAW (Supply Risk) ▼</div>
+                <div class="axis-label">◀ NISKI WPŁYW NA ZYSK | WYSOKI WPŁYW NA ZYSK ▶</div>
+                </div>
+                
+                <h3>⭐ STRATEGIC ITEMS</h3>
+                <div class="info-box">
+                    <strong>Charakterystyka:</strong>
+                    <ul>
+                        <li>✅ Wysoki wpływ na zysk - duże wolumeny, wysokie koszty</li>
+                        <li>✅ Wysokie ryzyko dostaw - mało dostawców, niestabilne regiony</li>
+                        <li>✅ Często single-source (tylko 1 dostawca)</li>
+                        <li>✅ Długie lead times</li>
+                        <li>✅ Kluczowe dla produktu końcowego</li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h4>📊 Przykład z naszego datasetu: Semiconductors</h4>
+                    <ul>
+                        <li><strong>Supply Risk:</strong> 5/5 ⚠️</li>
+                        <li><strong>Profit Impact:</strong> 5/5 💰</li>
+                        <li><strong>Cost per Unit:</strong> $204-499</li>
+                        <li><strong>Lead Time:</strong> 7-87 dni</li>
+                        <li><strong>Single Source:</strong> 69% przypadków!</li>
+                        <li><strong>Regions:</strong> Asia, Africa, South America</li>
+                    </ul>
+                </div>
+                
+                <hr style="margin: 40px 0;">
+                
+                <h3>🔴 BOTTLENECK ITEMS</h3>
+                <div class="warning-box">
+                    <strong>Charakterystyka:</strong>
+                    <ul>
+                        <li>⚠️ Niski wpływ na zysk - niewielkie wolumeny</li>
+                        <li>⚠️ Wysokie ryzyko dostaw - bardzo mało dostawców</li>
+                        <li>⚠️ Trudne do zastąpienia</li>
+                        <li>⚠️ Specjalistyczne, customizowane</li>
+                        <li>⚠️ Mogą zatrzymać produkcję mimo niskiej wartości!</li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h4>📊 Przykład: Rare Earth Metals</h4>
+                    <ul>
+                        <li><strong>Supply Risk:</strong> 4-5/5</li>
+                        <li><strong>Profit Impact:</strong> 2-3/5</li>
+                        <li><strong>Problem:</strong> Chiny kontrolują 80% produkcji</li>
+                        <li><strong>Zastosowanie:</strong> Małe komponenty, magnesy</li>
+                    </ul>
+                </div>
+                
+                <hr style="margin: 40px 0;">
+                
+                <h3>🔵 LEVERAGE ITEMS</h3>
+                <div class="success-box">
+                    <strong>Charakterystyka:</strong>
+                    <ul>
+                        <li>✅ Wysoki wpływ na zysk - duże wolumeny</li>
+                        <li>✅ Niskie ryzyko dostaw - wielu dostawców</li>
+                        <li>✅ Standardowe produkty</li>
+                        <li>✅ Łatwo dostępne na rynku</li>
+                        <li>✅ <span class="highlight">NAJWIĘKSZY POTENCJAŁ NA OSZCZĘDNOŚCI!</span></li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h4>📊 Przykład: Steel Beams, PVC Pipes</h4>
+                    <ul>
+                        <li><strong>Supply Risk:</strong> 1-2/5</li>
+                        <li><strong>Profit Impact:</strong> 4-5/5</li>
+                        <li><strong>Order Volume:</strong> 5000+ units</li>
+                        <li><strong>Strategia:</strong> Aggressive negotiations, tenders</li>
+                        <li><strong>Savings Potential:</strong> 10-30% reduction!</li>
+                    </ul>
+                </div>
+                
+                <hr style="margin: 40px 0;">
+                
+                <h3>🟢 NON-CRITICAL ITEMS</h3>
+                <div class="info-box">
+                    <strong>Charakterystyka:</strong>
+                    <ul>
+                        <li>📦 Niski wpływ na zysk - małe wartości</li>
+                        <li>📦 Niskie ryzyko dostaw - łatwo dostępne</li>
+                        <li>📦 Standardowe, commodity items</li>
+                        <li>📦 Wielu dostawców globalnie</li>
+                        <li>📦 Cel: <span class="highlight">minimalizacja czasu/wysiłku</span></li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h4>📊 Przykład: Office Supplies</h4>
+                    <ul>
+                        <li><strong>Supply Risk:</strong> 1/5</li>
+                        <li><strong>Profit Impact:</strong> 1/5</li>
+                        <li><strong>Supplier Region:</strong> Global</li>
+                        <li><strong>Strategia:</strong> E-procurement, automation</li>
+                        <li><strong>Time:</strong> Minimum manager involvement</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- SECTION 4: KRALJIC STRATEGIES -->
+            <div class="section" id="kraljic-strategies">
+                <h2>4️⃣ Strategie dla Kategorii Kraljic</h2>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kategoria</th>
+                            <th>Strategia</th>
+                            <th>Kluczowe Działania</th>
+                            <th>Cel</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>⭐ STRATEGIC</strong></td>
+                            <td>Partnership & Risk Management</td>
+                            <td>
+                                • Long-term contracts (3-5 lat)<br>
+                                • Strategic partnerships<br>
+                                • Dual/multi-sourcing<br>
+                                • Supplier development<br>
+                                • Strategic inventory buffers<br>
+                                • Market intelligence
+                            </td>
+                            <td>Supply continuity + Innovation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔴 BOTTLENECK</strong></td>
+                            <td>Ensure Supply</td>
+                            <td>
+                                • Volume insurance<br>
+                                • Safety stock control<br>
+                                • Backup suppliers<br>
+                                • Make-or-buy analysis<br>
+                                • Long-term contracts<br>
+                                • Relationship building
+                            </td>
+                            <td>Eliminate production risk</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🔵 LEVERAGE</strong></td>
+                            <td>Exploit Buying Power</td>
+                            <td>
+                                • Competitive bidding<br>
+                                • Tender process<br>
+                                • Volume consolidation<br>
+                                • Price negotiation<br>
+                                • Product substitution<br>
+                                • Target pricing
+                            </td>
+                            <td>Maximize savings</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🟢 NON-CRITICAL</strong></td>
+                            <td>Product Standardization</td>
+                            <td>
+                                • E-procurement platforms<br>
+                                • Online catalogs<br>
+                                • Order automation<br>
+                                • Product standardization<br>
+                                • Supplier consolidation<br>
+                                • Self-service purchasing
+                            </td>
+                            <td>Minimize processing time</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- SECTION 5: RISK MANAGEMENT -->
+            <div class="section" id="risk-management">
+                <h2>5️⃣ Zarządzanie Ryzykiem w Supply Chain</h2>
+                
+                <h3>Rodzaje ryzyka:</h3>
+                
+                <h4>1. Supply Risk</h4>
+                <div class="info-box">
+                    <strong>Czynniki wpływające:</strong>
+                    <ul>
+                        <li><strong>Liczba dostawców:</strong> Single source = Risk 5, 5+ suppliers = Risk 1-2</li>
+                        <li><strong>Stabilność geograficzna:</strong> Wojna, konflikty = +2 risk</li>
+                        <li><strong>Lead Time:</strong> >60 dni = wysokie ryzyko</li>
+                        <li><strong>Supplier Financial Health:</strong> Credit rating, statements</li>
+                    </ul>
+                </div>
+                
+                <h4>2. Geopolitical Risk</h4>
+                <div class="warning-box">
+                    <strong>🌍 Real-world examples:</strong>
+                    <ul>
+                        <li><strong>Asia:</strong> US-China trade war, Taiwan conflict</li>
+                        <li><strong>Africa:</strong> Political instability, infrastructure</li>
+                        <li><strong>South America:</strong> Nationalization, environmental protests</li>
+                    </ul>
+                </div>
+                
+                <h4>3. Environmental & Sustainability Risk</h4>
+                <div class="info-box">
+                    <strong>ESG Impact:</strong>
+                    <ul>
+                        <li>EU regulations (Carbon Border Tax)</li>
+                        <li>Carbon footprint reporting</li>
+                        <li>Supplier audits</li>
+                        <li>Reputational risk</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- PART II: ABC ANALYSIS -->
+            <div class="part-divider">
+                <h2>CZĘŚĆ II: ABC ANALYSIS</h2>
+                <p>Zasada Pareto w zarządzaniu wartością</p>
+            </div>
+            
+            <!-- SECTION 6: ABC INTRODUCTION -->
+            <div class="section" id="abc-intro">
+                <h2>6️⃣ Wprowadzenie do ABC Analysis</h2>
+                
+                <h3>Czym jest ABC Analysis?</h3>
+                <p><strong>ABC Analysis</strong> to metoda klasyfikacji produktów/zapasów według ich wartości dla firmy, oparta na zasadzie Pareto (80/20).</p>
+                
+                <div class="info-box">
+                    <strong>🎯 Główny cel:</strong>
+                    <p>Skupić zasoby na produktach, które mają <strong>największy wpływ na biznes</strong>.</p>
+                    <ul>
+                        <li><strong>A items:</strong> ~20% produktów = ~80% wartości → Max uwaga</li>
+                        <li><strong>B items:</strong> ~30% produktów = ~15% wartości → Standardowe zarządzanie</li>
+                        <li><strong>C items:</strong> ~50% produktów = ~5% wartości → Min uwaga</li>
+                    </ul>
+                </div>
+                
+                <h3>Historia</h3>
+                <p><strong>Vilfredo Pareto</strong> (1848-1923) zaobserwował, że 80% ziemi we Włoszech należało do 20% populacji.</p>
+                <p><strong>Joseph Juran</strong> zastosował to do biznesu jako "Vital Few and Trivial Many".</p>
+            </div>
+            
+            <!-- SECTION 7: PARETO PRINCIPLE -->
+            <div class="section" id="pareto">
+                <h2>7️⃣ Zasada Pareto (80/20 Rule)</h2>
+                
+                <div class="info-box">
+                    <strong>Definicja:</strong>
+                    <p style="font-size: 1.3em; margin-top: 15px;">
+                        <strong>80% efektów</strong> wynika z <strong>20% przyczyn</strong>
+                    </p>
+                </div>
+                
+                <h3>Przykłady w biznesie:</h3>
+                
+                <div class="example">
+                    <h4>💰 Procurement:</h4>
+                    <ul>
+                        <li>80% wartości zakupów = 20% pozycji</li>
+                        <li>80% problemów = 20% dostawców</li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h4>📦 Magazyn:</h4>
+                    <ul>
+                        <li>80% ruchu = 20% produktów</li>
+                        <li>80% kosztów utrzymania = 20% SKU</li>
+                    </ul>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>⚠️ UWAGA:</strong> Proporcje mogą się różnić (70/30, 90/10, 95/5)!<br>
+                    To <strong>concept</strong>, nie matematyczny fakt.
+                </div>
+            </div>
+            
+            <!-- SECTION 8: ABC CATEGORIES -->
+            <div class="section" id="abc-categories">
+                <h2>8️⃣ Kategorie ABC</h2>
+                
+                <div class="abc-categories">
+                    <div class="category-card category-a">
+                        <h3>🔴 A ITEMS</h3>
+                        <div class="stat">~20%</div>
+                        <p>produktów</p>
+                        <div class="stat">~80%</div>
+                        <p>wartości</p>
+                        <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.3);">
+                        <p><strong>HIGHEST PRIORITY</strong></p>
+                        <p style="margin-top: 10px;">Tight control, daily monitoring</p>
+                    </div>
+                    
+                    <div class="category-card category-b">
+                        <h3>🔵 B ITEMS</h3>
+                        <div class="stat">~30%</div>
+                        <p>produktów</p>
+                        <div class="stat">~15%</div>
+                        <p>wartości</p>
+                        <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.3);">
+                        <p><strong>MODERATE PRIORITY</strong></p>
+                        <p style="margin-top: 10px;">Good control, weekly monitoring</p>
+                    </div>
+                    
+                    <div class="category-card category-c">
+                        <h3>🟢 C ITEMS</h3>
+                        <div class="stat">~50%</div>
+                        <p>produktów</p>
+                        <div class="stat">~5%</div>
+                        <p>wartości</p>
+                        <hr style="margin: 20px 0; border-color: rgba(255,255,255,0.3);">
+                        <p><strong>LOWEST PRIORITY</strong></p>
+                        <p style="margin-top: 10px;">Simple controls, automation</p>
+                    </div>
+                </div>
+                
+                <h3>A Items - High Value</h3>
+                <div class="info-box">
+                    <ul>
+                        <li>Wysokie koszty jednostkowe ($$$)</li>
+                        <li>Duże wolumeny zakupów</li>
+                        <li>Critical dla produkcji/sprzedaży</li>
+                        <li>Największy wpływ na Cash Flow</li>
+                        <li>Wymagają najwyższej uwagi managementu</li>
+                    </ul>
+                </div>
+                
+                <h3>B Items - Moderate Value</h3>
+                <div class="info-box">
+                    <ul>
+                        <li>Średnie koszty ($$)</li>
+                        <li>Balance między A i C</li>
+                        <li>Standardowe procedury</li>
+                        <li>Mogą łatwo przejść do A lub C (watch list!)</li>
+                    </ul>
+                </div>
+                
+                <h3>C Items - Low Value</h3>
+                <div class="success-box">
+                    <strong>C Items Paradox:</strong>
+                    <p>Mimo najmniejszej wartości, często zabierają 50%+ czasu!</p>
+                    <p><strong>ROZWIĄZANIE:</strong> Automatyzacja → 5% czasu</p>
+                </div>
+            </div>
+            
+            <!-- SECTION 9: ABC CALCULATION -->
+            <div class="section" id="abc-calculation">
+                <h2>9️⃣ Jak obliczyć ABC Analysis?</h2>
+                
+                <h3>Proces krok po kroku:</h3>
+                
+                <div class="success-box">
+                    <strong>KROK 1: Oblicz wartość dla każdego produktu</strong>
+                    <div class="formula">
+Total_Value = Order_Volume_Units × Cost_per_Unit
+
+Przykład:
+Product P001: Semiconductors
+  Order_Volume: 171 units
+  Cost_per_Unit: $255.03
+  Total_Value = 171 × $255.03 = $43,610.13
+                    </div>
+                </div>
+                
+                <div class="success-box">
+                    <strong>KROK 2: Sortuj według wartości (descending)</strong>
+                    <table>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Product</th>
+                            <th>Total Value</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>P042</td>
+                            <td>$290,192</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>P125</td>
+                            <td>$275,450</td>
+                        </tr>
+                        <tr>
+                            <td>...</td>
+                            <td>...</td>
+                            <td>...</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="success-box">
+                    <strong>KROK 3: Oblicz cumulative %</strong>
+                    <div class="formula">
+Cumulative_% = SUM(value_1 to value_n) / Total_All × 100%
+                    </div>
+                </div>
+                
+                <div class="success-box">
+                    <strong>KROK 4: Klasyfikacja</strong>
+                    <div class="formula">
+IF Cumulative_% <= 80% THEN "A"
+ELSE IF Cumulative_% <= 95% THEN "B"
+ELSE "C"
+                    </div>
+                </div>
+                
+                <h3>SQL Query:</h3>
+                <div class="formula">
+WITH ProductValues AS (
+    SELECT 
+        Product_ID,
+        Product_Name,
+        (Order_Volume_Units * Cost_per_Unit) AS Total_Value
+    FROM procurement_data
+),
+RankedProducts AS (
+    SELECT 
+        *,
+        SUM(Total_Value) OVER () AS Grand_Total,
+        SUM(Total_Value) OVER (ORDER BY Total_Value DESC 
+                               ROWS UNBOUNDED PRECEDING) AS Cumulative_Value
+    FROM ProductValues
+)
+SELECT 
+    *,
+    (Cumulative_Value / Grand_Total * 100) AS Cumulative_Percent,
+    CASE 
+        WHEN (Cumulative_Value / Grand_Total) <= 0.80 THEN 'A'
+        WHEN (Cumulative_Value / Grand_Total) <= 0.95 THEN 'B'
+        ELSE 'C'
+    END AS ABC_Category
+FROM RankedProducts
+ORDER BY Total_Value DESC;
+                </div>
+            </div>
+            
+            <!-- SECTION 10: ABC STRATEGIES -->
+            <div class="section" id="abc-strategies">
+                <h2>🔟 Strategie dla Kategorii ABC</h2>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aspekt</th>
+                            <th>A Items</th>
+                            <th>B Items</th>
+                            <th>C Items</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Monitoring</strong></td>
+                            <td>Daily/Weekly</td>
+                            <td>Weekly/Monthly</td>
+                            <td>Monthly/Quarterly</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Safety Stock</strong></td>
+                            <td>LOW (expensive!)</td>
+                            <td>Medium</td>
+                            <td>HIGH (cheap buffer)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Order Frequency</strong></td>
+                            <td>Frequent (JIT)</td>
+                            <td>Moderate</td>
+                            <td>Bulk orders</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Supplier Relations</strong></td>
+                            <td>Strategic Partnership</td>
+                            <td>Good relations</td>
+                            <td>Transactional</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Record Accuracy</strong></td>
+                            <td>99%+ required</td>
+                            <td>95%+</td>
+                            <td>90%+ OK</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- PART III: COMBINED ANALYSIS -->
+            <div class="part-divider">
+                <h2>CZĘŚĆ III: COMBINED ANALYSIS</h2>
+                <p>ABC × Kraljic = Kompletna strategia</p>
+            </div>
+            
+            <!-- SECTION 11: COMBINED ANALYSIS -->
+            <div class="section" id="combined-analysis">
+                <h2>1️⃣1️⃣ ABC × Kraljic - Combined Matrix</h2>
+                
+                <div class="info-box">
+                    <strong>Dlaczego łączyć?</strong>
+                    <ul>
+                        <li><strong>ABC:</strong> Perspektywa WARTOŚCI i WOLUMENU</li>
+                        <li><strong>Kraljic:</strong> Perspektywa RYZYKA i STRATEGII</li>
+                        <li><strong>Razem:</strong> Multi-dimensional view = lepsza strategia!</li>
+                    </ul>
+                </div>
+                
+                <h3>Combined Matrix (12 kategorii):</h3>
+                
+                <div class="combined-matrix">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th rowspan="2">ABC</th>
+                                <th colspan="4">KRALJIC CATEGORY</th>
+                            </tr>
+                            <tr>
+                                <th>Strategic</th>
+                                <th>Bottleneck</th>
+                                <th>Leverage</th>
+                                <th>Non-Critical</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>A</strong></td>
+                                <td class="cell-critical">
+                                    <strong>A-Strategic</strong><br>
+                                    CRITICAL!<br>
+                                    CEO involvement<br>
+                                    Multi-year contracts<br>
+                                    Dual sourcing required
+                                </td>
+                                <td class="cell-important">
+                                    <strong>A-Bottleneck</strong><br>
+                                    High value but risky<br>
+                                    Find alternatives<br>
+                                    Safety stock
+                                </td>
+                                <td class="cell-critical">
+                                    <strong>A-Leverage</strong><br>
+                                    SAVINGS TARGET!<br>
+                                    Competitive bidding<br>
+                                    15-20% savings potential
+                                </td>
+                                <td class="cell-important">
+                                    <strong>A-Non-Critical</strong><br>
+                                    Review classification<br>
+                                    Optimize volume
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>B</strong></td>
+                                <td class="cell-important">
+                                    <strong>B-Strategic</strong><br>
+                                    Important<br>
+                                    Good relations<br>
+                                    Watch for A potential
+                                </td>
+                                <td class="cell-standard">
+                                    <strong>B-Bottleneck</strong><br>
+                                    Control & monitor<br>
+                                    Backup suppliers
+                                </td>
+                                <td class="cell-standard">
+                                    <strong>B-Leverage</strong><br>
+                                    Tender process<br>
+                                    Annual contracts
+                                </td>
+                                <td class="cell-standard">
+                                    <strong>B-Non-Critical</strong><br>
+                                    Standard management<br>
+                                    Quarterly reviews
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>C</strong></td>
+                                <td class="cell-important">
+                                    <strong>C-Strategic</strong><br>
+                                    Unusual!<br>
+                                    Review classification
+                                </td>
+                                <td class="cell-standard">
+                                    <strong>C-Bottleneck</strong><br>
+                                    High safety stock<br>
+                                    Long-term contracts
+                                </td>
+                                <td class="cell-low">
+                                    <strong>C-Leverage</strong><br>
+                                    Automate<br>
+                                    E-procurement
+                                </td>
+                                <td class="cell-low">
+                                    <strong>C-Non-Critical</strong><br>
+                                    LOWEST PRIORITY<br>
+                                    Full automation<br>
+                                    Self-service
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h3>Key Combinations:</h3>
+                
+                <div class="danger-box">
+                    <h4>🚨 A-Strategic: KRYTYCZNE!</h4>
+                    <ul>
+                        <li><span class="badge badge-high">HIGH VALUE</span> + <span class="badge badge-high">HIGH RISK</span></li>
+                        <li><strong>Priority:</strong> #1 - CEO/VP involvement</li>
+                        <li><strong>Budget:</strong> 40-50% procurement resources</li>
+                        <li><strong>Actions:</strong> Strategic partnerships, dual sourcing, daily monitoring</li>
+                    </ul>
+                </div>
+                
+                <div class="success-box">
+                    <h4>💰 A-Leverage: SAVINGS OPPORTUNITY!</h4>
+                    <ul>
+                        <li><span class="badge badge-high">HIGH VALUE</span> + <span class="badge badge-low">LOW RISK</span></li>
+                        <li><strong>Target:</strong> 10-20% cost reduction</li>
+                        <li><strong>Method:</strong> Competitive bidding, volume consolidation</li>
+                        <li><strong>ROI:</strong> High - każdy 1% = duże oszczędności</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <h4>🤖 C-Non-Critical: AUTOMATE!</h4>
+                    <ul>
+                        <li><span class="badge badge-low">LOW VALUE</span> + <span class="badge badge-low">LOW RISK</span></li>
+                        <li><strong>Goal:</strong> 0% manager time</li>
+                        <li><strong>Method:</strong> E-procurement, self-service, P-cards</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- SECTION 12: IMPLEMENTATION -->
+            <div class="section" id="implementation">
+                <h2>1️⃣2️⃣ Implementacja w Praktyce</h2>
+                
+                <h3>Timeline:</h3>
+                
+                <div class="example">
+                    <h4>Faza 1: Przygotowanie danych (1-2 tygodnie)</h4>
+                    <ul>
+                        <li>Zbierz dane z ERP/systemów</li>
+                        <li>Clean & standardize</li>
+                        <li>Validate z procurement team</li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h4>Faza 2: Analiza (1 tydzień)</h4>
+                    <ul>
+                        <li>Kraljic classification</li>
+                        <li>ABC calculation</li>
+                        <li>Combined matrix</li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h4>Faza 3: Strategia (2-3 tygodnie)</h4>
+                    <ul>
+                        <li>Define actions per category</li>
+                        <li>Set KPIs and targets</li>
+                        <li>Assign responsibilities</li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h4>Faza 4: Rollout (1-3 miesiące)</h4>
+                    <ul>
+                        <li>Implement A-items strategies first</li>
+                        <li>Train team</li>
+                        <li>Monitor & adjust</li>
+                    </ul>
+                </div>
+                
+                <h3>Common Pitfalls:</h3>
+                
+                <div class="warning-box">
+                    <strong>❌ "Set and Forget"</strong>
+                    <p>Categories zmienią się! Quarterly review required.</p>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>❌ Tylko VALUE</strong>
+                    <p>Some low-value items mogą być krytyczne. Combine ABC + Kraljic!</p>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>❌ Ignoring C items</strong>
+                    <p>C items zjadają 50% czasu. AUTOMATE!</p>
+                </div>
+            </div>
+            
+            <!-- SECTION 13: KPIs -->
+            <div class="section" id="kpis">
+                <h2>1️⃣3️⃣ KPI i Metryki</h2>
+                
+                <h3>Performance by Category:</h3>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>KPI</th>
+                            <th>A Items</th>
+                            <th>B Items</th>
+                            <th>C Items</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Service Level</strong></td>
+                            <td>98-99%</td>
+                            <td>95-98%</td>
+                            <td>90-95%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Inventory Turnover</strong></td>
+                            <td>12-24x/year</td>
+                            <td>6-12x/year</td>
+                            <td>2-6x/year</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Forecast Accuracy</strong></td>
+                            <td>±5%</td>
+                            <td>±10%</td>
+                            <td>±20%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cost Savings Target</strong></td>
+                            <td>5-10%/year</td>
+                            <td>3-5%/year</td>
+                            <td>Automation focus</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h3>Overall Procurement Metrics:</h3>
+                
+                <div class="success-box">
+                    <strong>Success Indicators:</strong>
+                    <ul>
+                        <li>✅ A items: 80%+ team time (up from 20%)</li>
+                        <li>✅ C items: <10% team time (down from 50%)</li>
+                        <li>✅ Cost reduction: 5-15% overall</li>
+                        <li>✅ Stockouts: -50% (on A items)</li>
+                        <li>✅ Admin time: -30-40% (automation)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- SECTION 14: DATASET EXAMPLES -->
+            <div class="section" id="dataset-examples">
+                <h2>1️⃣4️⃣ Przykłady z naszego datasetu</h2>
+                
+                <h3>Rozkład kategorii w naszych danych:</h3>
+                
+                <div class="info-box">
+                    <strong>📊 Przewidywane kategorie w naszym datasecie:</strong>
+                    <ul>
+                        <li><strong>A items (~200, 20%):</strong> Semiconductors, AI Chips, Pharma APIs
+                            <ul>
+                                <li>Cost: $300-500</li>
+                                <li>Volume: 500-1000 units</li>
+                                <li>Value: 70-80% total spend</li>
+                            </ul>
+                        </li>
+                        <li><strong>B items (~300, 30%):</strong> Mix wszystkich kategorii
+                            <ul>
+                                <li>Medium cost × medium volume</li>
+                                <li>Value: 15-20% total spend</li>
+                            </ul>
+                        </li>
+                        <li><strong>C items (~500, 50%):</strong> Non-Critical items
+                            <ul>
+                                <li>Office Supplies, Cleaning</li>
+                                <li>Cost: $1-50</li>
+                                <li>Value: 5-10% total spend</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                
+                <h3>Priorytetowe kombinacje w naszych danych:</h3>
+                
+                <div class="danger-box">
+                    <h4>A-Strategic (~50-75 produktów w naszym datasecie):</h4>
+                    <ul>
+                        <li>Semiconductors (high cost × volume × risk 5)</li>
+                        <li>AI Chips (strategic importance)</li>
+                        <li>Pharma APIs (profit impact 5)</li>
+                        <li><strong>Budget impact:</strong> 60-70% total spend!</li>
+                    </ul>
+                </div>
+                
+                <div class="success-box">
+                    <h4>A-Leverage (~30-50 produktów):</h4>
+                    <ul>
+                        <li>Steel Beams, PVC Pipes, Standard Bolts</li>
+                        <li><strong>Savings potential:</strong> $500k-1M/year</li>
+                        <li><strong>Method:</strong> Competitive bidding</li>
+                    </ul>
+                </div>
+                
+                <h3>Krytyczne odkrycie - Single Source Risk w naszych danych:</h3>
+                
+                <div class="warning-box">
+                    <h4>⚠️ 69% produktów strategicznych w naszym datasecie ma tylko 1 dostawcę!</h4>
+                    <p><strong>Wymagane działania:</strong></p>
+                    <ol>
+                        <li>Identify critical single-source items</li>
+                        <li>Qualify backup suppliers (min 2 per item)</li>
+                        <li>Split volumes 70/30 primary/backup</li>
+                        <li>Strategic inventory buffers</li>
+                    </ol>
+                    <p><strong>Timeline:</strong> 6-12 months</p>
+                    <p><strong>Investment:</strong> +5-8% cost, but -70% risk!</p>
+                </div>
+            </div>
+            
+            <!-- SECTION 15: NEXT STEPS -->
+            <div class="section" id="next-steps">
+                <h2>1️⃣5️⃣ Nasze następne kroki</h2>
+                
+                <h3>Co będziemy robić dalej?</h3>
+                
+                <div class="success-box">
+                    <h4>✅ Mamy kompletną teorię!</h4>
+                    <ul>
+                        <li>Kraljic Matrix</li>
+                        <li>ABC Analysis</li>
+                        <li>Combined Strategies</li>
+                        <li>Implementation Guide</li>
+                    </ul>
+                </div>
+                
+                <div class="info-box">
+                    <h4>🚀 Teraz przejdziemy do praktyki:</h4>
+                    <ol>
+                        <li><strong>SQL Analysis</strong>
+                            <ul>
+                                <li>Data quality audit</li>
+                                <li>Kraljic classification</li>
+                                <li>ABC calculation</li>
+                                <li>Combined analysis</li>
+                                <li>Risk scoring</li>
+                            </ul>
+                        </li>
+                        <li><strong>Power BI Dashboard</strong>
+                            <ul>
+                                <li>Executive Overview</li>
+                                <li>Kraljic Matrix (2×2)</li>
+                                <li>ABC Pareto Chart</li>
+                                <li>Combined Matrix (12 categories)</li>
+                                <li>Risk Analysis</li>
+                                <li>Supplier Intelligence</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- FOOTER -->
+            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 60px; text-align: center; margin: 60px -50px -50px -50px; border-radius: 0 0 20px 20px;">
+                <h2 style="font-size: 2.5em; margin-bottom: 20px;">🎓 Świetna robota!</h2>
+                <p style="font-size: 1.4em; margin-bottom: 15px;">
+                    Mamy kompletną teorię Procurement Management!
+                </p>
+                <p style="font-size: 1.2em; opacity: 0.9;">
+                    Kraljic Matrix + ABC Analysis + Combined Strategies
+                </p>
+                <hr style="margin: 30px auto; width: 50%; border-color: rgba(255,255,255,0.3);">
+                <p style="font-size: 1.3em; margin-top: 25px;">
+                    <strong>Nasz następny krok:</strong><br>
+                    SQL + Power BI - Praktyczna implementacja na naszych danych! 🚀
+                </p>
+            </div>
+            
+        </div>
+    </div>
+</body>
+</html>
